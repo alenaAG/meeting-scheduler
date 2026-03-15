@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Availability Settings{% endblock %}
+{% block content %}
+<section class="grid gap-8 xl:grid-cols-[minmax(0,1.2fr)_360px]">
+  <div class="space-y-8">
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-soft">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.34em] text-indigo-600">Host settings</p>
+          <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Availability for {{ user.name }}</h1>
+          <p class="mt-3 text-sm leading-6 text-slate-500">Configure your weekly booking pattern in {{ user.timezone }}. These settings shape what guests can book.</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="inline-flex items-center justify-center rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">View dashboard</a>
+      </div>
+      <form method="post" class="mt-8 space-y-8">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <label class="block text-sm font-semibold text-slate-900">Weekly schedule</label>
+              <p class="mt-1 text-sm text-slate-500">Toggle the days you want to open for bookings.</p>
+            </div>
+          </div>
+          <div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+            {% for value, label in day_options %}
+              <label class="block cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="days"
+                  value="{{ value }}"
+                  class="day-toggle peer sr-only"
+                  data-day-card="day-card-{{ value }}"
+                  {% if value in selected_days %}checked{% endif %}
+                >
+                <span
+                  id="day-card-{{ value }}"
+                  class="flex h-full min-h-[170px] flex-col rounded-3xl border p-4 transition duration-200 {% if value in selected_days %}border-indigo-500 bg-indigo-50{% else %}border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/60{% endif %}"
+                >
+                  <span class="flex items-start justify-between gap-3">
+                    <span class="min-w-0">
+                      <span class="block text-sm font-semibold text-slate-900">{{ label }}</span>
+                      <span class="mt-2 block text-[11px] font-semibold uppercase tracking-[0.24em] {% if value in selected_days %}text-indigo-600{% else %}text-slate-400{% endif %}" data-day-status>
+                        {{ 'Open' if value in selected_days else 'Closed' }}
+                      </span>
+                    </span>
+                    <span class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition {% if value in selected_days %}bg-indigo-500{% else %}bg-slate-200{% endif %}" data-day-switch>
+                        <span class="absolute h-5 w-5 rounded-full bg-white shadow-sm transition {% if value in selected_days %}translate-x-6{% else %}translate-x-1{% endif %}"></span>
+                    </span>
+                  </span>
+                  <span class="mt-6 rounded-2xl px-3 py-3 text-sm leading-6 {% if value in selected_days %}bg-white text-slate-600{% else %}bg-slate-50 text-slate-500{% endif %}" data-day-time>
+                    {{ defaults.start_time if defaults else '09:00' }} – {{ defaults.end_time if defaults else '17:00' }}
+                  </span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div>
+            <label for="start_time" class="mb-2 block text-sm font-semibold text-slate-900">Start time</label>
+            <input id="start_time" type="time" name="start_time" value="{{ defaults.start_time if defaults else '09:00' }}" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-100">
+          </div>
+          <div>
+            <label for="end_time" class="mb-2 block text-sm font-semibold text-slate-900">End time</label>
+            <input id="end_time" type="time" name="end_time" value="{{ defaults.end_time if defaults else '17:00' }}" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-100">
+          </div>
+        </div>
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div>
+            <label for="meeting_duration_minutes" class="mb-2 block text-sm font-semibold text-slate-900">Meeting duration</label>
+            <select id="meeting_duration_minutes" name="meeting_duration_minutes" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-100">
+              {% for value in [15, 30, 60] %}
+                <option value="{{ value }}" {% if defaults and defaults.meeting_duration_minutes == value %}selected{% elif not defaults and value == 30 %}selected{% endif %}>{{ value }} minutes</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="buffer_minutes" class="mb-2 block text-sm font-semibold text-slate-900">Buffer between meetings</label>
+            <input id="buffer_minutes" type="number" min="0" step="5" name="buffer_minutes" value="{{ defaults.buffer_minutes if defaults else 15 }}" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-100">
+          </div>
+        </div>
+        <div class="flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-slate-500">Changes apply to future booking slots generated from your calendar.</p>
+          <button type="submit" class="inline-flex items-center justify-center rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700">Save availability</button>
+        </div>
+      </form>
+    </section>
+  </div>
+  <aside class="space-y-6">
+    <section class="rounded-[2rem] border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-8 shadow-soft">
+      <p class="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-600">Booking link</p>
+      <a href="{{ booking_url }}" class="mt-4 block break-all text-lg font-semibold leading-8 text-slate-900 transition hover:text-indigo-700">{{ booking_url }}</a>
+      <p class="mt-4 text-sm leading-6 text-slate-600">Share this page with guests so they can choose from your live availability.</p>
+    </section>
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-soft">
+      <h2 class="text-lg font-semibold text-slate-900">Current schedule</h2>
+      {% if settings_rows %}
+        <ul class="mt-5 space-y-3 text-sm text-slate-600">
+          {% for row in settings_rows %}
+            <li class="rounded-3xl border border-slate-100 bg-slate-50 px-4 py-4">
+              <p class="font-semibold text-slate-900">{{ day_options[row.day_of_week][1] }}</p>
+              <p class="mt-1">{{ row.start_time }}–{{ row.end_time }}</p>
+              <p class="mt-1 text-xs uppercase tracking-[0.2em] text-slate-400">{{ row.meeting_duration_minutes }} min meeting · {{ row.buffer_minutes }} min buffer</p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-4 text-sm leading-6 text-slate-500">No availability configured yet.</p>
+      {% endif %}
+    </section>
+  </aside>
+</section>
+<script>
+  document.querySelectorAll('.day-toggle').forEach((toggle) => {
+    const card = document.getElementById(toggle.dataset.dayCard);
+    const status = card.querySelector('[data-day-status]');
+    const switchTrack = card.querySelector('[data-day-switch]');
+    const switchKnob = switchTrack.querySelector('span');
+    const timePill = card.querySelector('[data-day-time]');
+
+    const syncCard = () => {
+      if (toggle.checked) {
+        card.classList.remove('border-slate-200', 'bg-white', 'hover:border-indigo-300', 'hover:bg-indigo-50/60');
+        card.classList.add('border-indigo-500', 'bg-indigo-50');
+        status.textContent = 'Open';
+        status.classList.remove('text-slate-400');
+        status.classList.add('text-indigo-600');
+        switchTrack.classList.remove('bg-slate-200');
+        switchTrack.classList.add('bg-indigo-500');
+        switchKnob.classList.remove('translate-x-1');
+        switchKnob.classList.add('translate-x-6');
+        timePill.classList.remove('bg-slate-50', 'text-slate-500');
+        timePill.classList.add('bg-white', 'text-slate-600');
+      } else {
+        card.classList.remove('border-indigo-500', 'bg-indigo-50');
+        card.classList.add('border-slate-200', 'bg-white', 'hover:border-indigo-300', 'hover:bg-indigo-50/60');
+        status.textContent = 'Closed';
+        status.classList.remove('text-indigo-600');
+        status.classList.add('text-slate-400');
+        switchTrack.classList.remove('bg-indigo-500');
+        switchTrack.classList.add('bg-slate-200');
+        switchKnob.classList.remove('translate-x-6');
+        switchKnob.classList.add('translate-x-1');
+        timePill.classList.remove('bg-white', 'text-slate-600');
+        timePill.classList.add('bg-slate-50', 'text-slate-500');
+      }
+    };
+
+    toggle.addEventListener('change', syncCard);
+    syncCard();
+  });
+</script>
+{% endblock %}

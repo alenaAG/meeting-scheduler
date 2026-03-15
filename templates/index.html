@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Connect Google Calendar{% endblock %}
+{% block content %}
+<section class="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:items-start">
+  <div class="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-soft sm:p-10">
+    <p class="text-xs font-semibold uppercase tracking-[0.34em] text-indigo-600">Scheduling, simplified</p>
+    <h1 class="mt-5 max-w-3xl text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">A calmer way to share availability and book recurring meetings.</h1>
+    <p class="mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">Connect Google Calendar, publish the hours you actually want to offer, and let guests choose from live availability without the back-and-forth.</p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a href="{{ url_for('connect_google') }}" class="inline-flex items-center justify-center rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700">Connect Google Calendar</a>
+      {% if logged_in_user %}
+        <a href="{{ url_for('settings') }}" class="inline-flex items-center justify-center rounded-full border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">Manage availability</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="space-y-5">
+    <section class="rounded-[2rem] border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-8 shadow-soft">
+      <p class="text-xs font-semibold uppercase tracking-[0.28em] text-indigo-600">What it feels like</p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        <div class="rounded-3xl border border-white/70 bg-white/80 p-5 backdrop-blur">
+          <p class="text-sm font-semibold text-slate-900">Live availability</p>
+          <p class="mt-2 text-sm leading-6 text-slate-600">Guests only see genuinely open times based on your Google Calendar and configured buffers.</p>
+        </div>
+        <div class="rounded-3xl border border-white/70 bg-white/80 p-5 backdrop-blur">
+          <p class="text-sm font-semibold text-slate-900">Recurring bookings</p>
+          <p class="mt-2 text-sm leading-6 text-slate-600">Weekly and biweekly series are created upfront with invites sent automatically.</p>
+        </div>
+      </div>
+    </section>
+    <section class="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-soft">
+      <h2 class="text-lg font-semibold text-slate-900">Built for a polished booking flow</h2>
+      <ul class="mt-5 space-y-4 text-sm leading-7 text-slate-600">
+        <li>Minimal settings for working hours, duration, and meeting buffer.</li>
+        <li>A shareable booking link for guests to self-serve.</li>
+        <li>A clean dashboard for upcoming confirmed meetings.</li>
+      </ul>
+    </section>
+  </div>
+</section>
+{% endblock %}

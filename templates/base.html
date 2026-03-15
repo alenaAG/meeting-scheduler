@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Meeting Scheduler{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            },
+            boxShadow: {
+              soft: '0 20px 60px -24px rgba(79, 70, 229, 0.18)',
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen bg-white font-sans text-slate-900 antialiased">
+    <div class="fixed inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.14),_transparent_45%),radial-gradient(circle_at_top_right,_rgba(139,92,246,0.1),_transparent_35%)]"></div>
+    <header class="border-b border-slate-200/80 bg-white/90 backdrop-blur">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <a href="{{ url_for('index') }}" class="flex items-center gap-3 text-sm font-semibold tracking-[0.24em] text-slate-900 transition hover:text-indigo-600">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-base font-bold tracking-normal text-white shadow-soft">MS</span>
+          <span class="hidden text-xs uppercase sm:inline">Meeting Scheduler</span>
+          <span class="text-sm uppercase sm:hidden">Scheduler</span>
+        </a>
+        <nav class="flex items-center gap-2 sm:gap-3">
+          <a href="{{ url_for('dashboard') }}" class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700">My Dashboard</a>
+          {% if logged_in_user %}
+            <a href="{{ url_for('settings') }}" class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700">Settings</a>
+            <a href="{{ url_for('logout') }}" class="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-600">Logout</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb-8 space-y-3">
+            {% for category, message in messages %}
+              <div class="rounded-2xl border px-4 py-3 text-sm shadow-sm {{ 'border-indigo-200 bg-indigo-50 text-indigo-900' if category == 'success' else 'border-rose-200 bg-rose-50 text-rose-800' }}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
